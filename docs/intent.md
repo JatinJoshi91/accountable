@@ -10,7 +10,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 ### Five sections
 
-- **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
+- **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Beyond the definitions under Rules, which figures each one shows, and how, is the designer's call.
 - **Organizations**: the companies we do business with. Open one to see its contacts and deals.
 - **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them.
 - **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline. A deal still open after its expected close date stands out, in the table and on its pipeline card.
@@ -25,11 +25,39 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 - **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
 - **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
 - **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
-- **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
+- **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to (left blank only if that record is deleted), a description and when it happened, and optionally a follow-up date and whether it's done.
+
+### Rules
+
+**Links between records**
+
+- Every contact and every deal needs an organization when it's saved. A deal's main contact is optional.
+- A deal's main contact is picked from the deal's organization. If that contact later moves to another organization, the deal keeps them. Changing the deal's organization clears its main contact.
+
+**Deleting**
+
+- Deleting an organization or contact keeps the records linked to it and leaves that link blank. A contact or deal left without an organization must be given one the next time it's edited.
+- Deleting a contact or deal keeps its activities. An activity still linked to another record stays on that record's timeline (a deal's activity stays on the deal when its main contact is deleted). One with nothing left to link to stays, unlinked, in recent activity, and its follow-up stays on the dashboard until marked done. So when a deal is deleted, its activities leave the main contact's timeline.
+
+**Timelines**
+
+- A deal's activities, including its stage changes, also show on its main contact's timeline. The whole history follows whoever is the main contact now.
+
+**Stages and closing**
+
+- The usual probability of close is New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%.
+- Moving a deal to Won or Lost sets its close date to today; the date can then be edited. A closed deal can be moved back to an open stage, where it takes that stage's probability. Its close date stays as it is for the salesperson to check.
+- The Won and Lost columns on the pipeline show all their deals.
+
+**Dashboard figures**
+
+- Deals won and revenue won by month cover the last 12 months, including the current one.
+- The funnel's steps are New, Qualified, Proposal, Negotiation and Won. Each counts the value of every deal that ever got at least that far, so a deal also counts in any earlier step it skipped or started past. Lost isn't a step: a lost deal counts up to the furthest open stage it reached. The funnel relies on each deal's stage history.
+- Upcoming follow-ups are those due today or in the next 7 days. Every overdue one shows until it's marked done.
 
 ### Sample data
 
-Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue. Deals come with the stage history the funnel needs.
 
 ### Look and feel
 
@@ -43,12 +71,17 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 ## Constraints
 
 - The technology in `docs/TECH_STACK.md`.
+- It stays fast and easy to use with up to a few hundred records of each type.
+- Basic accessibility: it can be used with a keyboard, text has readable contrast, and a deal's stage can be changed without dragging.
+- There's no deadline.
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch.
 - Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
+
+The project owner decides whether the MVP is done, by checking it against these criteria, including the end-to-end check in a browser.
 
 1. Someone non-technical can start Accountable with the one documented command, open it in a browser and land on the dashboard, with sample data on every screen.
 2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first. The reset command brings back the sample data.
@@ -58,6 +91,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+9. The app can be used with a keyboard, including changing a deal's stage without dragging, and its text is readable.
 
 ## Open questions
 
