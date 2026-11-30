@@ -58,6 +58,11 @@ Questions asked while clarifying `docs/intent.md`, the options offered, and the 
 - **Chosen:** Yes, a combined timeline.
 - No, just its contacts and deals.
 
+## Changes after the spec
+
+- Scale for deals lowered to a few hundred (other records stay at a few thousand), so the pipeline board can show every card.
+- A deal whose organization was deleted can be edited and saved without one.
+
 ## Follow-up note
 
 Because deleting keeps activities, an activity can end up linked to no contact and no deal. `intent.md` says such activities still appear in the dashboard's recent activity and follow-ups.
