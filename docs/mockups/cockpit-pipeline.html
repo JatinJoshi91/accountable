@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit: Pipeline</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  /* Mockup 3, Cockpit: dense cards with a probability meter, inline quick add, compact Won and Lost. */
+  .app { display: grid; grid-template-columns: 72px 1fr; min-height: 100vh; }
+  .rail { background: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0; }
+  .rail .mark { width: 36px; height: 36px; border-radius: 10px; background: var(--sea-green); color: var(--ink); display: grid; place-items: center; font-weight: 700; margin-bottom: 18px; }
+  .rail a { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--sea-mist); }
+  .rail a.on { background: rgba(6, 214, 160, .16); color: var(--sea-green); }
+  .rail .icon { width: 20px; height: 20px; }
+
+  main { padding: 22px 24px 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 16px; }
+  .head h1 { font-size: 22px; }
+  .head .right { margin-left: auto; display: flex; gap: 10px; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 8px; padding: 8px 12px; color: var(--muted); width: 280px; box-shadow: var(--shadow); }
+  .kbd { margin-left: auto; font: 11px var(--mono); background: var(--tint); padding: 1px 6px; border-radius: 4px; }
+
+  .strip { display: flex; align-items: center; gap: 0; padding: 4px; }
+  .strip .f { padding: 10px 20px; }
+  .strip .f + .f { box-shadow: -1px 0 0 var(--hairline); }
+  .strip .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .strip .v { font: 600 18px var(--mono); letter-spacing: -0.02em; }
+  .strip .bar { flex: 1; display: flex; height: 10px; gap: 3px; margin: 0 20px; }
+  .strip .bar i { border-radius: 4px; }
+  .chips { display: flex; gap: 6px; padding-right: 10px; }
+  .chip { padding: 6px 10px; border-radius: 8px; background: var(--tint); font-size: 12px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+  .chip.on { background: var(--raspberry); color: #fff; }
+  .chip .icon { width: 13px; height: 13px; }
+
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 196px 196px; gap: 12px; align-items: start; }
+  .col { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .col-h { display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; }
+  .col-h .n { font-weight: 700; }
+  .col-h .c { font: 600 11px var(--mono); color: var(--muted); }
+  .col-h .add { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; background: var(--tint); display: grid; place-items: center; }
+  .col-h .add .icon { width: 14px; height: 14px; }
+  .col-f { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .col-f div { background: var(--tint); border-radius: 8px; padding: 6px 8px; }
+  .col-f .l { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+  .col-f .v { font: 600 13px var(--mono); }
+  .rule { height: 4px; border-radius: 4px; }
+
+  .card { border-radius: 10px; background: var(--tint); padding: 10px 11px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+  .card .n { font-weight: 600; font-size: 13px; line-height: 1.3; }
+  .card .o { font-size: 12px; color: var(--muted); grid-column: 1 / -1; }
+  .card .val { font: 600 13px var(--mono); text-align: right; }
+  .card .meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 11px var(--mono); color: var(--muted); }
+  .card .meter { flex: 1; height: 4px; border-radius: 4px; background: rgba(7, 59, 76, .08); overflow: hidden; }
+  .card .meter i { display: block; height: 100%; }
+  .card.late { background: #FDEBEF; }
+  .card.late .meta .d { color: var(--raspberry); font-weight: 600; }
+  .card .manual { color: var(--cerulean); }
+  .card.dragging { background: var(--panel); box-shadow: 0 14px 30px rgba(7, 59, 76, .2); transform: rotate(-1.5deg); }
+  .slot { height: 62px; border-radius: 10px; background: rgba(17, 138, 178, .08); box-shadow: inset 0 0 0 1.5px rgba(17, 138, 178, .45); }
+
+  .quick { border-radius: 10px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--sea-green); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .quick .in { background: var(--tint); border-radius: 6px; padding: 6px 8px; font-size: 12px; color: var(--muted); }
+  .quick .in.filled { color: var(--ink); }
+  .quick .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .quick .acts { display: flex; gap: 6px; justify-content: flex-end; }
+  .quick .btn { padding: 5px 10px; font-size: 12px; }
+
+  .closed .mini { display: flex; justify-content: space-between; gap: 8px; padding: 7px 4px; font-size: 12px; }
+  .closed .mini + .mini { box-shadow: 0 -1px 0 var(--hairline); }
+  .closed .mini .n { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .closed .mini .v { font-family: var(--mono); font-weight: 600; }
+  .closed .more { font-size: 12px; color: var(--muted); text-align: center; padding-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main>
+    <div class="head">
+      <h1>Pipeline</h1>
+      <div class="right"><div class="search" id="search"></div><button class="btn" id="add"></button></div>
+    </div>
+    <section class="panel strip" id="strip"></section>
+    <section class="board" id="board"></section>
+  </main>
+</div>
+<script src="shared/data.js"></script>
+<script>
+  const { icon, usd, usdShort } = M;
+  rail.innerHTML = `<span class="mark">A</span>` + [["dashboard"], ["building"], ["user"], ["deal"], ["pipeline", 1]].map(([i, on]) => `<a class="${on ? "on" : ""}" ${M.navLink("cockpit", i)}>${icon(i)}</a>`).join("");
+  search.innerHTML = icon("search") + "Search deals<span class='kbd'>/</span>";
+  add.innerHTML = icon("plus") + "Add deal";
+
+  strip.innerHTML = `<div class="f"><div class="l">Open deals</div><div class="v">${M.openTotals.count}</div></div>
+    <div class="f"><div class="l">Open value</div><div class="v">${usd(M.openTotals.value)}</div></div>
+    <div class="f"><div class="l">Expected</div><div class="v">${usd(M.openTotals.expected)}</div></div>
+    <div class="bar">${M.OPEN.map((k) => `<i style="flex:${M.columnStats(k).value};background:${M.stage(k).color}"></i>`).join("")}</div>
+    <div class="chips"><span class="chip">${icon("filter")}Late · ${M.lateCount}</span><span class="chip">Closing this month</span><span class="chip">Over US$50k</span></div>`;
+
+  const card = (x, s, extra = "", probOverride) => {
+    const p = probOverride ?? s.prob;
+    return `<div class="card ${x.late ? "late" : ""} ${extra}">
+      <div class="n">${x.name}</div><div class="val">${usdShort(x.value)}</div>
+      <div class="o">${x.org}${x.contact ? " · " + x.contact : ""}</div>
+      <div class="meta"><span class="${probOverride ? "manual" : ""}">${p}%</span><span class="meter"><i style="width:${p}%;background:${s.color}"></i></span>
+        ${x.late ? '<span class="tag late">Late</span>' : ""}<span class="d">${x.close.replace(/ 20\d\d$/, "")}</span></div></div>`;
+  };
+
+  board.innerHTML = M.STAGES.map((s) => {
+    const st = M.columnStats(s.key), closed = s.key === "won" || s.key === "lost";
+    const head = `<div class="col-h"><i class="dot" style="background:${s.color}"></i><span class="n">${s.label}</span><span class="c">${st.count}</span><span class="add">${icon("plus")}</span></div>
+      <div class="rule" style="background:${s.color}"></div>
+      <div class="col-f">${closed
+        ? `<div style="grid-column:1/-1"><div class="l">Value</div><div class="v">${usd(st.value)}</div></div>`
+        : `<div><div class="l">Value</div><div class="v">${usdShort(st.value)}</div></div><div><div class="l">Expected</div><div class="v">${usdShort(st.expected)}</div></div>`}</div>`;
+    if (closed) {
+      return `<div class="col closed">${head}${M.BOARD[s.key].map((x) => `<div class="mini"><span class="n">${x.name}</span><span class="v">${usdShort(x.value)}</span></div>`).join("")}
+        <div class="more">${st.count - M.BOARD[s.key].length} more</div></div>`;
+    }
+    let cards = M.BOARD[s.key].map((x, i) => card(x, s, "", s.key === "negotiation" && i === 0 ? 85 : undefined));
+    if (s.key === "new") cards.unshift(`<div class="quick"><div class="in filled">Payroll add-on, 2 sites</div>
+      <div class="row"><div class="in filled">Meridian Credit Union</div><div class="in">US$ value</div></div>
+      <div class="row"><div class="in">Main contact</div><div class="in">Close date</div></div>
+      <div class="acts"><button class="btn ghost">Cancel</button><button class="btn">Add to New</button></div></div>`);
+    if (s.key === "qualified") { cards[3] = card(M.BOARD.qualified[3], s, "dragging"); }
+    if (s.key === "proposal") cards.splice(2, 0, '<div class="slot"></div>');
+    return `<div class="col">${head}${cards.join("")}</div>`;
+  }).join("");
+</script>
+</body>
+</html>

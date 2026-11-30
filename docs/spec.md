@@ -162,9 +162,12 @@ Errors use FastAPI's standard shape. Validation errors are shown next to the fie
 
 ## Screens
 
+The chosen design is **Horizon**: `docs/mockups/horizon-dashboard.html` and `docs/mockups/horizon-pipeline.html`, with screenshots beside them. Build the dashboard and pipeline to match. The other two mockups (Ledger, Cockpit) are kept for reference only.
+
 ### Layout
 
-- A fixed left sidebar on Midnight with the Accountable name, then Dashboard, Organizations, Contacts, Deals, Pipeline. The active item is marked with a Sea Green pill.
+- A top bar in a white rounded panel, floating on the page background (no line under it): the Accountable mark and name, then tabs for Dashboard, Organizations, Contacts, Deals, Pipeline, then search and "Add deal" on the right. The active tab is Midnight with white text.
+- Page content is centred with a maximum width of 1360px (1440px on the pipeline, so all six columns fit).
 - The page area is `#F0F4F5`. Content sits in white panels, rounded 12px, no outline, soft shadow.
 - Each page has a header with its title and the main action ("Add deal").
 - Designed for screens 1280px and wider; works down to 1024px.
@@ -205,9 +208,12 @@ A dialog naming the record and what happens to linked records, using the delete-
 
 ### Pipeline
 
-- Six columns, left to right: New, Qualified, Proposal, Negotiation, Won, Lost. Each column header has the stage name, stage color, deal count, total value and expected revenue. Won and Lost headers show value only, and are visually set apart from the open stages.
-- Above the board: open pipeline total value and expected revenue as two large figures.
-- Cards: deal name, organization, value, close date, main contact. Late cards get a Raspberry "Late" tag and their close date in Raspberry.
+- Above the board, on the page background: the page title, then open deals, open value, expected revenue and the number of late deals (in Raspberry) as figures, with filter chips ("Late only", close date) on the right.
+- Six columns, left to right: New, Qualified, Proposal, Negotiation, Won, Lost. The four open columns share the width; Won and Lost are narrow (about 210px).
+- Each column header is a block filled with its stage color (Midnight text; white text on Negotiation and Won): stage name, deal count, total value, and for open stages "Expected US$… · 25%".
+- Open-stage cards: deal name and organization, a "Late" tag top right when late, value in large figures, "probability · expected US$…", then the main contact (or "No main contact") and the close date, in Raspberry when late. An "Add deal" row ends each open column.
+- Won and Lost hold every closed deal as compact rows (name, value, close date) in one panel that scrolls. They are still drop targets.
+- After a move, a short toast confirms what changed, for example "Cold-chain monitoring moved to Negotiation. Probability set to 75%." 
 - Drag a card between columns or within a column; the drop position is kept. While dragging, a placeholder shows where it will land.
 - Moves are optimistic: the card and all totals update at once, the server call follows, and on failure the board rolls back with an error toast.
 - "+" in each column header adds a deal at that stage.
@@ -216,20 +222,27 @@ A dialog naming the record and what happens to linked records, using the delete-
 
 ### Dashboard
 
-Top row, four figure tiles:
-- Revenue won this month, with change from last month.
-- Open pipeline value.
-- Expected revenue (value times probability over open deals).
-- Win rate over 12 months (won divided by won plus lost, by close date).
+No greeting or tagline. From top to bottom: the chart and follow-ups, the four figures, then the funnel, won and lost, and recent activity.
 
-Charts:
-- **Line chart**: revenue won per month over the rolling 12 months, by close date. Sea Green line, light area fill, value labels on hover.
-- **Bar chart**: deals won and lost per month over the same 12 months, Sea Green and grey bars.
-- **Pipeline visual**: a funnel of horizontal bars, one per stage from New to Won, each in its stage color, showing value reaching that stage (see Concerns 11), with open value and expected revenue per open stage beside it.
+**Top row**, two panels side by side (about two thirds and one third):
 
-Lists:
-- **Follow-ups**: overdue first (Raspberry, oldest first), then due in the next 7 days (soonest first). Each shows the description, the contact and deal, the date and a "Done" checkbox. Follow-ups whose contact and deal were both deleted still show, marked "No longer linked".
-- **Recent activity**: the 10 newest activities, including stage changes, with links.
+- **Revenue won by month** (left): the **line chart** of revenue won per month over the rolling 12 months, by close date. Sea Green line, light area fill, the current month labelled, values on hover.
+- **Follow-ups** (right). Summary tags ("4 overdue", "6 due this week"), then overdue first (oldest first), then due in the next 7 days (soonest first). Each row has a date chip (Raspberry when overdue), the description, the contact and deal, and a "Done" checkbox. Follow-ups whose contact and deal were both deleted still show, marked "No longer linked". The list scrolls inside the panel if it's longer than the chart.
+
+**Figures row**, four equal tiles across the full width of the page, each filled with a stage color in funnel order so they match the sales funnel below:
+
+| Tile | Color | Shows |
+|---|---|---|
+| Won this month | Sea Green, Midnight text | revenue won this month, with change from last month |
+| Won, last 12 months | Marigold, Midnight text | revenue won over 12 months, with the number of deals won |
+| Win rate, 12 months | Coral, Midnight text | won divided by won plus lost, by close date, with the won and lost counts |
+| Expected revenue | Cerulean, white text | value times probability over open deals, with "of US$… open" |
+
+**Bottom row**, three panels:
+
+- **Sales funnel**, the pipeline visual (the design from the Ledger mockup). One horizontal bar per stage from New to Won, in its stage color, width in proportion to the value reaching that stage (see Concerns 11), with the deal count beside the stage name. Under each open stage: "Open now US$… · expected US$…". Underneath: open value, expected revenue and won value.
+- **Won and lost**: the **bar chart** of deals won and lost per month over the same 12 months, Sea Green and grey bars, with "Won this month" and "Lost this month" counts below.
+- **Recent activity**: the newest activities, including stage changes, as a timeline with a dot per entry (in the new stage's color for stage changes), links to the contact or deal, the type and the time. "View all" opens the full list.
 
 All figures come from `GET /dashboard`, which is refetched after any change, so a deal marked won or a new follow-up shows straight away.
 
@@ -241,7 +254,7 @@ Tokens in `frontend/src/styles/tokens.css`:
 |---|---|---|
 | `--page` | `#F0F4F5` | page background |
 | `--panel` | `#FFFFFF` | panels, cards, dialogs |
-| `--ink` | `#073B4C` | text, sidebar |
+| `--ink` | `#073B4C` | text, active tab, Won |
 | `--sea-green` | `#06D6A0` | primary buttons (Midnight text), New, positive figures |
 | `--marigold` | `#FFC145` | Qualified |
 | `--coral` | `#F78C6B` | Proposal |
@@ -250,11 +263,12 @@ Tokens in `frontend/src/styles/tokens.css`:
 | `--sea-green-text` | `#037A5B` | Sea Green used as text |
 | `--marigold-text` | `#8A5A00` | Marigold used as text |
 | `--coral-text` | `#B4492A` | Coral used as text |
-| `--muted` | `#5B7C87` | secondary text, Lost |
+| `--muted` | `#5B7C87` | secondary text |
+| `--lost` | `#9DB0B6` | Lost column, lost bars |
 
 Text variants are checked for at least 4.5:1 contrast on white during the build.
 
-- Instrument Sans for everything; Instrument Serif only for the dashboard greeting line; JetBrains Mono for money, counts, percentages, dates in tables and IDs, with tabular figures.
+- Instrument Sans for everything; Instrument Serif only for the occasional empty-state line (never on the dashboard); JetBrains Mono for money, counts, percentages, dates in tables and IDs, with tabular figures.
 - Money always shows the currency: `US$12,500` in tables and cards, `US$1.2M` in chart axes and tiles where space is short.
 - Labels are short and plain: "Add deal", "Log activity", "Mark done". No exclamation marks.
 - No one-edge borders on panels, no line along the top of the page, gradients kept to the line chart's area fill.

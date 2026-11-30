@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizon: Pipeline</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  /* Mockup 2, Horizon: coloured column heads, open stages wide, Won and Lost as narrow lists. */
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 28px 36px; display: flex; flex-direction: column; gap: 18px; }
+  .topbar { display: flex; align-items: center; gap: 28px; padding: 10px 12px 10px 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--sea-green); display: grid; place-items: center; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { padding: 8px 14px; border-radius: 8px; font-weight: 500; color: var(--muted); }
+  .tab.on { background: var(--ink); color: #fff; font-weight: 600; }
+  .topbar .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--tint); border-radius: 8px; padding: 8px 12px; color: var(--muted); width: 260px; }
+
+  .summary { display: flex; align-items: center; gap: 36px; padding: 4px 4px; }
+  .summary h1 { font-size: 28px; margin-right: 8px; }
+  .summary .f .l { font-size: 12px; color: var(--muted); }
+  .summary .f .v { font: 600 20px var(--mono); letter-spacing: -0.02em; }
+  .summary .f.late .v { color: var(--raspberry); }
+  .summary .chips { margin-left: auto; display: flex; gap: 8px; }
+  .chip { padding: 6px 12px; border-radius: 999px; background: var(--panel); font-size: 12px; font-weight: 600; box-shadow: var(--shadow); display: inline-flex; gap: 6px; align-items: center; }
+  .chip .icon { width: 13px; height: 13px; }
+
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 210px 210px; gap: 14px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .col-h { border-radius: var(--radius); padding: 14px 16px; color: var(--ink); }
+  .col-h.light-text { color: #fff; }
+  .col-h .t { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+  .col-h .t span.c { font: 600 12px var(--mono); background: rgba(255, 255, 255, .45); border-radius: 999px; padding: 1px 9px; }
+  .col-h.light-text .t span.c { background: rgba(255, 255, 255, .18); }
+  .col-h .v { font: 600 19px var(--mono); margin-top: 8px; letter-spacing: -0.02em; }
+  .col-h .e { font: 12px var(--mono); opacity: .8; }
+
+  .card { background: var(--panel); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
+  .card .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card .n { font-weight: 600; line-height: 1.3; }
+  .card .o { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .card .val { font: 600 16px var(--mono); margin-top: 12px; letter-spacing: -0.02em; }
+  .card .exp { font: 11px var(--mono); color: var(--muted); }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; box-shadow: 0 -1px 0 var(--hairline); font-size: 12px; color: var(--muted); }
+  .card .foot .d { font-family: var(--mono); }
+  .card.late .foot .d { color: var(--raspberry); font-weight: 600; }
+  .av { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 600 9px var(--sans); background: var(--tint); color: var(--ink); vertical-align: middle; margin-right: 6px; }
+  .addrow { border-radius: 12px; padding: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(7, 59, 76, .04); display: flex; gap: 6px; justify-content: center; align-items: center; }
+
+  .closed .list { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 14px; }
+  .mini { padding: 10px 0; }
+  .mini + .mini { box-shadow: 0 -1px 0 var(--hairline); }
+  .mini .n { font-weight: 600; font-size: 13px; }
+  .mini .r { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); margin-top: 2px; }
+  .mini .r b { color: var(--ink); font-weight: 600; }
+  .closed .more { font-size: 12px; text-align: center; color: var(--muted); padding: 10px 0 8px; }
+
+  body { position: relative; padding-bottom: 72px; }
+  .toast { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 10px; padding: 12px 18px; display: flex; gap: 10px; align-items: center; font-weight: 500; box-shadow: 0 10px 30px rgba(7, 59, 76, .3); }
+  .toast .icon { color: var(--sea-green); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="panel topbar">
+    <div class="brand"><span class="mark">A</span>Accountable</div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="right"><div class="search" id="search"></div><button class="btn" id="add"></button></div>
+  </header>
+  <section class="summary" id="summary"></section>
+  <section class="board" id="board"></section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="shared/data.js"></script>
+<script>
+  const { icon, usd, usdShort } = M;
+  tabs.innerHTML = ["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"].map((t, i) => `<a class="tab ${i === 4 ? "on" : ""}" ${M.navLink("horizon", t.toLowerCase())}>${t}</a>`).join("");
+  search.innerHTML = icon("search") + "Search everything";
+  add.innerHTML = icon("plus") + "Add deal";
+  summary.innerHTML = `<h1>Pipeline</h1>
+    <div class="f"><div class="l">Open deals</div><div class="v">${M.openTotals.count}</div></div>
+    <div class="f"><div class="l">Open value</div><div class="v">${usd(M.openTotals.value)}</div></div>
+    <div class="f"><div class="l">Expected revenue</div><div class="v">${usd(M.openTotals.expected)}</div></div>
+    <div class="f late"><div class="l">Late</div><div class="v">${M.lateCount}</div></div>
+    <div class="chips"><span class="chip">${icon("filter")}Late only</span><span class="chip">Close date: any</span></div>`;
+
+  const initials = (n) => n.split(" ").map((p) => p[0]).join("");
+  board.innerHTML = M.STAGES.map((s) => {
+    const st = M.columnStats(s.key), closed = s.key === "won" || s.key === "lost";
+    const dark = s.key === "negotiation" || s.key === "won";
+    const head = `<div class="col-h ${dark ? "light-text" : ""}" style="background:${s.color}">
+        <div class="t">${s.label}<span class="c">${st.count}</span></div>
+        <div class="v">${closed ? usdShort(st.value) : usd(st.value)}</div>
+        <div class="e">${closed ? "All closed deals" : `Expected ${usd(st.expected)} · ${s.prob}%`}</div></div>`;
+    if (closed) {
+      return `<div class="col closed">${head}<div class="list">${M.BOARD[s.key].map((x) => `<div class="mini"><div class="n">${x.name}</div>
+        <div class="r"><b>${usdShort(x.value)}</b><span>${x.close.replace(/ 20\d\d$/, "")}</span></div></div>`).join("")}
+        <div class="more">${st.count - M.BOARD[s.key].length} more, scroll to see</div></div></div>`;
+    }
+    const cards = M.BOARD[s.key].slice(0, 5).map((x) => `<div class="card ${x.late ? "late" : ""}">
+        <div class="top"><div><div class="n">${x.name}</div><div class="o">${x.org}</div></div>${x.late ? '<span class="tag late">Late</span>' : ""}</div>
+        <div class="val">${usd(x.value)}</div><div class="exp">${s.prob}% · expected ${usd((x.value * s.prob) / 100)}</div>
+        <div class="foot"><span>${x.contact ? `<span class="av">${initials(x.contact)}</span>${x.contact}` : "No main contact"}</span><span class="d">${x.close.replace(/ 20\d\d$/, "")}</span></div>
+      </div>`).join("");
+    return `<div class="col">${head}${cards}<div class="addrow">${icon("plus")}Add deal</div></div>`;
+  }).join("");
+  toast.innerHTML = icon("check") + "Cold-chain monitoring moved to Negotiation. Probability set to 75%.";
+</script>
+</body>
+</html>

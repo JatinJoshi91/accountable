@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizon: Dashboard</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  /* Mockup 2, Horizon (chosen): top navigation, wins figures over the monthly chart with follow-ups beside it,
+     then the sales funnel from Ledger, won and lost, and recent activity. */
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 32px 40px; display: flex; flex-direction: column; gap: 20px; }
+  .topbar { display: flex; align-items: center; gap: 28px; padding: 10px 12px 10px 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--sea-green); display: grid; place-items: center; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { padding: 8px 14px; border-radius: 8px; font-weight: 500; color: var(--muted); }
+  .tab.on { background: var(--ink); color: #fff; font-weight: 600; }
+  .topbar .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--tint); border-radius: 8px; padding: 8px 12px; color: var(--muted); width: 260px; }
+
+  .row { display: grid; gap: 20px; }
+  .row.top { grid-template-columns: 1.85fr 1fr; }
+  .row.bottom { grid-template-columns: 1.2fr 1fr 1fr; }
+  .card { padding: 22px 24px; min-width: 0; }
+  .card-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .card-h h2 { font-size: 15px; }
+  .card-h .aside { font-size: 12px; color: var(--muted); }
+
+  /* Wins figures over the monthly chart */
+  .hero { padding: 22px 28px 18px; }
+  /* Four figures across the page, in the funnel's stage colours */
+  .figs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .fig { border-radius: var(--radius); padding: 18px 22px; color: var(--ink); box-shadow: var(--shadow); }
+  .fig.light { color: #fff; }
+  .fig .l { font-size: 13px; font-weight: 600; opacity: .85; }
+  .fig .v { font: 600 28px var(--mono); letter-spacing: -0.02em; margin: 6px 0 2px; }
+  .fig .s { font-size: 12px; font-weight: 500; opacity: .85; display: flex; align-items: center; gap: 4px; }
+  .fig .up { font-weight: 700; display: inline-flex; align-items: center; }
+  .fig .up .icon { width: 14px; height: 14px; }
+  .chart-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .chart-h h2 { font-size: 15px; }
+  .chart-h .aside { font-size: 12px; color: var(--muted); }
+
+  /* Follow-ups */
+  .fu-sum { display: flex; gap: 8px; margin: -4px 0 8px; }
+  .fu { display: grid; grid-template-columns: 52px 1fr 18px; gap: 12px; padding: 9px 0; align-items: center; }
+  .fu + .fu { box-shadow: 0 -1px 0 var(--hairline); }
+  .date { border-radius: 10px; background: var(--tint); text-align: center; padding: 6px 0; font-family: var(--mono); }
+  .date .d { font-size: 17px; font-weight: 600; line-height: 1.1; }
+  .date .m { font-size: 10px; text-transform: uppercase; color: var(--muted); }
+  .fu.over .date { background: var(--raspberry); color: #fff; }
+  .fu.over .date .m { color: #fff; }
+  .fu .t { font-weight: 500; }
+  .fu .s { font-size: 12px; color: var(--muted); }
+  .box { width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--sea-mist); }
+
+  /* Sales funnel, from Ledger */
+  .funnel { display: flex; flex-direction: column; gap: 14px; }
+  .f-row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; }
+  .f-name { font-weight: 600; font-size: 13px; }
+  .f-name small { display: block; color: var(--muted); font-weight: 400; font-family: var(--mono); font-size: 11px; }
+  .f-track { position: relative; height: 34px; }
+  .f-bar { position: absolute; inset: 0 auto 0 0; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; font: 600 12px var(--mono); color: var(--ink); }
+  .f-bar.dark { color: #fff; }
+  .f-exp { font: 11px var(--mono); color: var(--muted); margin-top: 4px; }
+  .f-foot { display: flex; justify-content: space-between; margin-top: 18px; font-size: 12px; color: var(--muted); }
+  .f-foot b { font-family: var(--mono); color: var(--ink); font-size: 14px; display: block; }
+
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .stat2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .stat2 div { background: var(--tint); border-radius: 10px; padding: 12px 14px; }
+  .stat2 .l { font-size: 12px; color: var(--muted); }
+  .stat2 .v { font: 600 18px var(--mono); }
+
+  .tl { position: relative; padding-left: 22px; }
+  .tl::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--hairline); border-radius: 2px; }
+  .ev { position: relative; padding: 0 0 14px; }
+  .ev::before { content: ""; position: absolute; left: -21px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 2.5px var(--c, var(--sea-mist)); }
+  .ev .t { font-weight: 500; font-size: 13px; }
+  .ev .s { font-size: 12px; color: var(--muted); }
+  .ev .s a { font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="panel topbar">
+    <div class="brand"><span class="mark">A</span>Accountable</div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="right"><div class="search" id="search"></div><button class="btn" id="add"></button></div>
+  </header>
+
+  <section class="row top">
+    <div class="panel hero">
+      <div class="chart-h"><h2>Revenue won by month</h2><span class="aside">Dec 2025 to Nov 2026</span></div>
+      <div id="line"></div>
+    </div>
+    <div class="panel card">
+      <div class="card-h"><h2>Follow-ups</h2><span class="aside">Overdue and next 7 days</span></div>
+      <div class="fu-sum"><span class="tag overdue">4 overdue</span><span class="tag">6 due this week</span></div>
+      <div id="fu"></div>
+    </div>
+  </section>
+
+  <section class="figs" id="figs"></section>
+
+  <section class="row bottom">
+    <div class="panel card">
+      <div class="card-h"><h2>Sales funnel</h2><span class="aside">Value reaching each stage, 12 months</span></div>
+      <div class="funnel" id="funnel"></div>
+      <div class="f-foot" id="ffoot"></div>
+    </div>
+    <div class="panel card">
+      <div class="card-h"><h2>Won and lost</h2><div class="legend"><span><i class="dot" style="background:var(--sea-green)"></i>Won</span><span><i class="dot" style="background:var(--lost)"></i>Lost</span></div></div>
+      <div id="bars"></div>
+      <div class="stat2" id="stat2"></div>
+    </div>
+    <div class="panel card">
+      <div class="card-h"><h2>Recent activity</h2><a class="aside" href="#">View all</a></div>
+      <div class="tl" id="tl"></div>
+    </div>
+  </section>
+</div>
+<script src="shared/data.js"></script>
+<script>
+  const { icon, usd, usdShort } = M;
+  tabs.innerHTML = ["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"].map((t, i) => `<a class="tab ${i ? "" : "on"}" ${M.navLink("horizon", t.toLowerCase())}>${t}</a>`).join("");
+  search.innerHTML = icon("search") + "Search everything";
+  add.innerHTML = icon("plus") + "Add deal";
+
+  const thisM = M.REVENUE[11], lastM = M.REVENUE[10], total = M.REVENUE.reduce((a, b) => a + b, 0);
+  figs.innerHTML = [
+    ["var(--stage-new)", "Won this month", usd(thisM), `<span class="up">${icon("up")}${(((thisM - lastM) / lastM) * 100).toFixed(1)}%</span> on October`],
+    ["var(--stage-qualified)", "Won, last 12 months", usd(total), "62 deals won"],
+    ["var(--stage-proposal)", "Win rate, 12 months", (M.winRate * 100).toFixed(0) + "%", "62 won, 21 lost"],
+    ["var(--stage-negotiation)", "Expected revenue", usd(M.openTotals.expected), `of ${usd(M.openTotals.value)} open`],
+  ].map(([c, l, v, s]) => `<div class="fig ${c.includes("negotiation") ? "light" : ""}" style="background:${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  line.innerHTML = M.lineChart(M.REVENUE, M.MONTHS, { w: 860, h: 440, area: true });
+
+  const dd = (s) => (s === "Tomorrow" ? ["1", "Dec"] : s.split(" "));
+  fu.innerHTML = M.FOLLOW_UPS.slice(0, 7).map((x) => {
+    const [d, m] = dd(x.date);
+    return `<div class="fu ${x.overdue ? "over" : ""}"><div class="date"><div class="d">${d}</div><div class="m">${m}</div></div>
+      <div><div class="t">${x.text}</div><div class="s">${x.who ? `${x.who} · ${x.deal}` : "No longer linked"}</div></div><span class="box"></span></div>`;
+  }).join("");
+
+  const fTop = M.funnel[0].value;
+  funnel.innerHTML = M.funnel.map((s) => `
+    <div class="f-row"><div class="f-name">${s.label}<small>${s.count} deals</small></div>
+    <div><div class="f-track"><div class="f-bar ${s.key === "won" || s.key === "negotiation" ? "dark" : ""}" style="width:${(s.value / fTop) * 100}%;background:${s.color}">${usdShort(s.value)}</div></div>
+    ${s.key === "won" ? "" : `<div class="f-exp">Open now ${usdShort(M.columnStats(s.key).value)} · expected ${usdShort(M.columnStats(s.key).expected)}</div>`}</div></div>`).join("");
+  ffoot.innerHTML = `<div>Open value<b>${usd(M.openTotals.value)}</b></div><div>Expected<b>${usd(M.openTotals.expected)}</b></div><div>Won<b>${usd(M.funnel[4].value)}</b></div>`;
+
+  bars.innerHTML = M.barChart([{ values: M.WON, color: "var(--sea-green)" }, { values: M.LOST, color: "var(--lost)" }], M.MONTHS.map((m) => m[0]), { w: 400, h: 250, barWidth: 10, gap: 2 });
+  stat2.innerHTML = `<div><div class="l">Won this month</div><div class="v">7</div></div><div><div class="l">Lost this month</div><div class="v">2</div></div>`;
+
+  tl.innerHTML = M.ACTIVITY.slice(0, 8).map((x) => `<div class="ev" style="--c:${x.type === "stage" ? M.stage(x.to).color : "var(--sea-mist)"}">
+      <div class="t">${x.text}</div><div class="s"><a>${x.link}</a> · ${x.type === "stage" ? "Stage change" : x.type[0].toUpperCase() + x.type.slice(1)} · ${x.when}</div></div>`).join("");
+</script>
+</body>
+</html>

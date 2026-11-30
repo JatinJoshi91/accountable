@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit: Dashboard</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  /* Mockup 3, Cockpit: slim icon rail, dense grid, a Midnight pipeline panel as the centrepiece. */
+  .app { display: grid; grid-template-columns: 72px 1fr; min-height: 100vh; }
+  .rail { background: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0; }
+  .rail .mark { width: 36px; height: 36px; border-radius: 10px; background: var(--sea-green); color: var(--ink); display: grid; place-items: center; font-weight: 700; margin-bottom: 18px; }
+  .rail a { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--sea-mist); }
+  .rail a.on { background: rgba(6, 214, 160, .16); color: var(--sea-green); }
+  .rail .icon { width: 20px; height: 20px; }
+
+  main { padding: 22px 28px 32px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; align-content: start; min-width: 0; }
+  .head { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+  .head h1 { font-size: 22px; }
+  .head .date { font: 13px var(--mono); color: var(--muted); background: var(--panel); padding: 5px 10px; border-radius: 8px; box-shadow: var(--shadow); }
+  .head .right { margin-left: auto; display: flex; gap: 10px; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 8px; padding: 8px 12px; color: var(--muted); width: 280px; box-shadow: var(--shadow); }
+  .kbd { margin-left: auto; font: 11px var(--mono); background: var(--tint); padding: 1px 6px; border-radius: 4px; }
+
+  .card { padding: 18px 20px; min-width: 0; }
+  .card-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .card-h h2 { font-size: 14px; }
+  .card-h .aside { font-size: 12px; color: var(--muted); }
+
+  .kpi { grid-column: span 3; padding: 16px 18px 10px; display: grid; grid-template-columns: 1fr 110px; gap: 4px 10px; align-items: end; }
+  .kpi .l { grid-column: 1 / -1; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi .v { font: 600 22px var(--mono); letter-spacing: -0.02em; }
+  .kpi .s { font-size: 12px; color: var(--muted); grid-column: 1; }
+  .kpi .s b { color: var(--sea-green-text); }
+  .kpi .spark { grid-row: 2 / span 2; grid-column: 2; align-self: center; }
+
+  .pipe { grid-column: span 7; background: var(--ink); color: #fff; border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
+  .pipe .card-h h2 { color: #fff; }
+  .pipe .card-h .aside { color: var(--sea-mist); }
+  .pipe .tot { display: flex; gap: 32px; margin-bottom: 18px; }
+  .pipe .tot .l { font-size: 12px; color: var(--sea-mist); }
+  .pipe .tot .v { font: 600 24px var(--mono); letter-spacing: -0.02em; }
+  .funnel svg text { font-family: var(--sans); }
+  .rows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px; }
+  .rows > div { background: rgba(255, 255, 255, .06); border-radius: 10px; padding: 10px 12px; }
+  .rows .n { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--sea-mist); }
+  .rows .v { font: 600 15px var(--mono); margin-top: 4px; }
+  .rows .e { font: 11px var(--mono); color: var(--sea-mist); }
+
+  .fu { grid-column: span 5; display: flex; flex-direction: column; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 0 8px 8px 0; }
+  td { padding: 8px 8px 8px 0; box-shadow: 0 -1px 0 var(--hairline); vertical-align: top; }
+  td.d { font: 12px var(--mono); white-space: nowrap; color: var(--muted); }
+  tr.over td.d { color: var(--raspberry); font-weight: 600; }
+  td .s { font-size: 12px; color: var(--muted); }
+  .cb { width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--sea-mist); display: inline-block; margin-top: 2px; }
+  .sumline { display: flex; gap: 8px; margin-bottom: 10px; }
+
+  .combo { grid-column: span 8; }
+  .wl { grid-column: span 4; }
+  .feed { grid-column: 1 / -1; }
+  .feed-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .ev { background: var(--tint); border-radius: 10px; padding: 12px; }
+  .ev .k { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .ev .k .icon { width: 13px; height: 13px; }
+  .ev .t { font-weight: 500; font-size: 13px; margin-top: 6px; }
+  .ev .s { font-size: 12px; margin-top: 2px; }
+  .ev .w { font: 11px var(--mono); color: var(--muted); margin-top: 6px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main>
+    <div class="head">
+      <h1>Dashboard</h1><span class="date">Mon 30 Nov 2026</span>
+      <div class="right"><div class="search" id="search"></div><button class="btn ghost" id="b1"></button><button class="btn" id="b2"></button></div>
+    </div>
+    <div id="kpis" style="display:contents"></div>
+
+    <section class="pipe">
+      <div class="card-h"><h2>Pipeline</h2><span class="aside">Funnel: value reaching each stage, 12 months</span></div>
+      <div class="tot" id="tot"></div>
+      <div class="funnel" id="funnel"></div>
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <section class="panel card fu">
+      <div class="card-h"><h2>Follow-ups</h2><span class="aside">Overdue and next 7 days</span></div>
+      <div class="sumline"><span class="tag overdue">4 overdue</span><span class="tag">6 due this week</span></div>
+      <table><thead><tr><th></th><th>Follow-up</th><th>Due</th></tr></thead><tbody id="fu"></tbody></table>
+    </section>
+
+    <section class="panel card combo">
+      <div class="card-h"><h2>Revenue won by month</h2><div class="legend"><span><i class="dot" style="background:var(--sea-green)"></i>Revenue won</span><span><i class="dot" style="background:var(--cerulean)"></i>Running total</span></div></div>
+      <div id="combo"></div>
+    </section>
+    <section class="panel card wl">
+      <div class="card-h"><h2>Deals won and lost</h2><div class="legend"><span><i class="dot" style="background:var(--sea-green)"></i>Won</span><span><i class="dot" style="background:var(--lost)"></i>Lost</span></div></div>
+      <div id="wl"></div>
+    </section>
+
+    <section class="panel card feed">
+      <div class="card-h"><h2>Recent activity</h2><a class="aside">View all</a></div>
+      <div class="feed-row" id="feed"></div>
+    </section>
+  </main>
+</div>
+<script src="shared/data.js"></script>
+<script>
+  const { icon, usd, usdShort } = M;
+  rail.innerHTML = `<span class="mark">A</span>` + [["dashboard", 1], ["building"], ["user"], ["deal"], ["pipeline"]].map(([i, on]) => `<a class="${on ? "on" : ""}" ${M.navLink("cockpit", i)}>${icon(i)}</a>`).join("");
+  search.innerHTML = icon("search") + "Search<span class='kbd'>/</span>";
+  b1.innerHTML = icon("call") + "Log activity";
+  b2.innerHTML = icon("plus") + "Add deal";
+
+  const spark = (vals, color) => {
+    const w = 110, h = 36, max = Math.max(...vals), min = Math.min(...vals);
+    const pts = vals.map((v, i) => `${(i * w) / (vals.length - 1)},${h - 4 - ((v - min) / (max - min || 1)) * (h - 8)}`).join(" ");
+    return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  };
+  const thisM = M.REVENUE[11], lastM = M.REVENUE[10];
+  const winRates = M.WON.map((w, i) => w / (w + M.LOST[i]));
+  kpis.innerHTML = [
+    ["Revenue won this month", usd(thisM), `<b>+${(((thisM - lastM) / lastM) * 100).toFixed(1)}%</b> on October`, spark(M.REVENUE, "var(--sea-green)")],
+    ["Open pipeline", usd(M.openTotals.value), `${M.openTotals.count} deals, <span style="color:var(--raspberry);font-weight:600">${M.lateCount} late</span>`, spark([820, 860, 910, 880, 940, 990, 1008], "var(--cerulean)")],
+    ["Expected revenue", usd(M.openTotals.expected), "Value times probability", spark([360, 372, 390, 401, 398, 420, 437], "var(--coral)")],
+    ["Win rate, 12 months", (M.winRate * 100).toFixed(1) + "%", "62 won, 21 lost", spark(winRates, "var(--marigold)")],
+  ].map(([l, v, s, sp]) => `<div class="panel kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="spark">${sp}</div><div class="s">${s}</div></div>`).join("");
+
+  tot.innerHTML = `<div><div class="l">Open value</div><div class="v">${usd(M.openTotals.value)}</div></div>
+    <div><div class="l">Expected revenue</div><div class="v" style="color:var(--sea-green)">${usd(M.openTotals.expected)}</div></div>
+    <div><div class="l">Won, 12 months</div><div class="v">${usd(M.funnel[4].value)}</div></div>`;
+
+  // Funnel as joined trapezoids, width proportional to value reaching the stage.
+  (() => {
+    const w = 760, h = 230, seg = w / M.funnel.length, max = M.funnel[0].value, mid = h / 2 - 8;
+    const half = (v) => 14 + (v / max) * (mid - 14);
+    let s = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}">`;
+    M.funnel.forEach((st, i) => {
+      const a = half(st.value), b = i < M.funnel.length - 1 ? half(M.funnel[i + 1].value) : a * 0.92, x0 = i * seg + (i ? 2 : 0), x1 = (i + 1) * seg - 2;
+      const fill = st.key === "won" ? "#FFFFFF" : st.color;
+      s += `<path d="M${x0},${mid - a} L${x1},${mid - b} L${x1},${mid + b} L${x0},${mid + a} Z" fill="${fill}" opacity="${st.key === "won" ? 0.92 : 1}"/>`;
+      s += `<text x="${x0 + 12}" y="${mid + 5}" style="font:600 13px var(--mono);fill:var(--ink)">${usdShort(st.value)}</text>`;
+      s += `<text x="${x0 + 2}" y="${h - 4}" style="font:600 12px var(--sans);fill:#CDD8DB">${st.label} · ${st.count}</text>`;
+    });
+    funnel.innerHTML = s + "</svg>";
+  })();
+  rows.innerHTML = M.OPEN.map((k) => { const s = M.stage(k), c = M.columnStats(k);
+    return `<div><div class="n"><i class="dot" style="background:${s.color}"></i>${s.label} · ${c.count} open</div><div class="v">${usd(c.value)}</div><div class="e">expected ${usd(c.expected)}</div></div>`; }).join("");
+
+  fu.innerHTML = M.FOLLOW_UPS.slice(0, 7).map((x) => `<tr class="${x.overdue ? "over" : ""}"><td><span class="cb"></span></td>
+    <td><div>${x.text}</div><div class="s">${x.who ? `<a>${x.who}</a> · ${x.deal}` : "No longer linked"}</div></td><td class="d">${x.date}</td></tr>`).join("");
+
+  // Combined chart: monthly revenue bars plus running-total line on a second scale.
+  (() => {
+    const w = 820, h = 250, pl = 56, pr = 64, pt = 14, pb = 28, iw = w - pl - pr, ih = h - pt - pb;
+    const run = M.REVENUE.reduce((a, v) => (a.push((a.at(-1) || 0) + v), a), []);
+    const mL = 160000, mR = 1000000, slot = iw / 12, bw = 26;
+    const yL = (v) => pt + ih - (v / mL) * ih, yR = (v) => pt + ih - (v / mR) * ih;
+    let s = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}">`;
+    for (let t = 0; t <= 4; t++) {
+      s += `<line x1="${pl}" x2="${w - pr}" y1="${yL((mL * t) / 4)}" y2="${yL((mL * t) / 4)}" stroke="var(--hairline)" ${t ? 'stroke-dasharray="3 4"' : ""}/>`;
+      s += `<text x="${pl - 10}" y="${yL((mL * t) / 4) + 4}" text-anchor="end">${usdShort((mL * t) / 4)}</text>`;
+      s += `<text x="${w - pr + 10}" y="${yR((mR * t) / 4) + 4}" style="fill:var(--cerulean)">${usdShort((mR * t) / 4)}</text>`;
+    }
+    M.REVENUE.forEach((v, i) => {
+      const cx = pl + slot * i + slot / 2;
+      s += `<rect x="${cx - bw / 2}" y="${yL(v)}" width="${bw}" height="${yL(0) - yL(v)}" rx="5" fill="var(--sea-green)" opacity="${i === 11 ? 1 : 0.55}"/>`;
+      s += `<text x="${cx}" y="${h - 6}" text-anchor="middle">${M.MONTHS[i]}</text>`;
+    });
+    const pts = run.map((v, i) => `${pl + slot * i + slot / 2},${yR(v)}`).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="var(--cerulean)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    run.forEach((v, i) => (s += `<circle cx="${pl + slot * i + slot / 2}" cy="${yR(v)}" r="3" fill="#fff" stroke="var(--cerulean)" stroke-width="2"/>`));
+    s += `<text x="${pl + slot * 11.5 - 8}" y="${yR(run[11]) - 12}" text-anchor="end" style="fill:var(--cerulean);font-weight:600">${usd(run[11])}</text>`;
+    combo.innerHTML = s + "</svg>";
+  })();
+  wl.innerHTML = M.barChart([{ values: M.WON, color: "var(--sea-green)" }, { values: M.LOST, color: "var(--lost)" }], M.MONTHS.map((m) => m[0]), { w: 400, h: 250, barWidth: 10, gap: 2 });
+
+  feed.innerHTML = M.ACTIVITY.slice(0, 5).map((x) => `<div class="ev">
+      <div class="k">${x.type === "stage" ? `<i class="dot" style="background:${M.stage(x.to).color}"></i>Stage change` : icon(x.type) + x.type}</div>
+      <div class="t">${x.text}</div><div class="s"><a>${x.link}</a></div><div class="w">${x.when}</div></div>`).join("");
+</script>
+</body>
+</html>
