@@ -3,11 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { api, expect, resetDatabase, test, unique } from "./fixtures";
 import { ROOT } from "./paths";
+import { SPARE_API_PORT } from "./servers";
 
 // This spec starts and stops a backend of its own, on its own port and database.
-const PORT = 8124;
+const PORT = SPARE_API_PORT;
 const BASE = `http://127.0.0.1:${PORT}/api`;
-const DB = path.join(ROOT, "data", "e2e", "persistence.db");
+const DB = path.join(ROOT, "data", "e2e", `persistence-${SPARE_API_PORT}.db`);
 
 async function startBackend(): Promise<ChildProcess> {
   const proc = spawn("uv", ["run", "uvicorn", "accountable.main:app", "--port", String(PORT)], {

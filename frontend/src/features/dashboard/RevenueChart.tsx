@@ -39,7 +39,7 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
 export function RevenueChart({ months }: { months: MonthFigures[] }) {
   const data: Point[] = months.map((m) => ({ month: m.month, label: formatMonth(m.month), won: m.won_cents }));
   return (
-    <div className="h-[400px] w-full" data-testid="revenue-chart" role="img" aria-label="Line chart of revenue won by month">
+    <div className="h-[480px] w-full" data-testid="revenue-chart" role="img" aria-label="Line chart of revenue won by month">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 44, right: 12, bottom: 0, left: 0 }}>
           <defs>

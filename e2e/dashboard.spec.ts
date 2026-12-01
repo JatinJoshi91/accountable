@@ -1,5 +1,7 @@
 import { api, expect, resetDatabase, test, unique } from "./fixtures";
 
+// Every test starts from the sample data, so they can run in parallel.
+test.describe.configure({ mode: "parallel" });
 test.beforeEach(() => resetDatabase());
 
 type Dash = {

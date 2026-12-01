@@ -18,7 +18,7 @@ function FollowUpRow({ activity }: { activity: Activity }) {
   useEffect(() => setDone(activity.follow_up_done), [activity.follow_up_done]);
   const date = parseDate(activity.follow_up_date!);
   return (
-    <li className="grid grid-cols-[52px_1fr_auto] items-center gap-3 py-2.5" data-testid="follow-up">
+    <li className="grid grid-cols-[52px_1fr_18px] items-center gap-3 py-[9px]" data-testid="follow-up">
       <div
         className={`num rounded-[10px] py-1.5 text-center ${activity.overdue ? "bg-raspberry text-white" : "bg-tint"}`}
         aria-label={activity.overdue ? "Overdue" : undefined}
@@ -30,11 +30,11 @@ function FollowUpRow({ activity }: { activity: Activity }) {
       </div>
       <div className="min-w-0">
         <div className={`truncate font-medium ${done ? "text-muted line-through" : ""}`}>{activity.description}</div>
-        <div className="truncate text-[12px] text-muted">
+        <div className="truncate text-[12px] text-muted [&_a]:font-normal [&_a]:text-muted [&_a:hover]:text-ink">
           <ActivityLinks activity={activity} />
         </div>
       </div>
-      <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-muted">
+      <label className="flex cursor-pointer items-center">
         <input
           type="checkbox"
           aria-label={`Done: ${activity.description}`}
@@ -52,7 +52,6 @@ function FollowUpRow({ activity }: { activity: Activity }) {
             }
           }}
         />
-        Done
       </label>
     </li>
   );
@@ -197,6 +196,12 @@ export function FunnelPanel({ d }: { d: Dashboard }) {
   );
 }
 
+/** One link per entry, as in the mockup: the deal for a stage change, otherwise the contact. */
+function recentHide(a: Activity): "contact" | "deal" | undefined {
+  if (!a.contact_id || !a.deal_id) return undefined;
+  return a.type === "stage_change" ? "contact" : "deal";
+}
+
 /** Newest activities, with a dot per entry in the new stage's color for stage changes (UI-DSH-6). */
 export function RecentActivityPanel({ items }: { items: Activity[] }) {
   return (
@@ -217,7 +222,7 @@ export function RecentActivityPanel({ items }: { items: Activity[] }) {
                 />
                 <div className="text-[13px] font-medium">{a.description}</div>
                 <div className="text-[12px] text-muted">
-                  <ActivityLinks activity={a} /> · {typeLabel(a.type)} · {formatWhen(a.occurred_at)}
+                  <ActivityLinks activity={a} hide={recentHide(a)} /> · {typeLabel(a.type)} · {formatWhen(a.occurred_at)}
                 </div>
               </li>
             );

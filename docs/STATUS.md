@@ -11,7 +11,7 @@ Then:
 
 - `npm run dev` starts Accountable. Open http://localhost:5173 and you land on the dashboard. The first start creates `data/accountable.db` and fills it with sample data. Stop it with Ctrl+C.
 - `npm run seed` resets the data to the sample data. It works with the app running or stopped.
-- `npm test` runs every test. The end-to-end tests also need Google Chrome installed. They run their own copy of the app on ports 8123 and 5183 with a database in `data/e2e/`, so they never change your data, and they can run while `npm run dev` is running.
+- `npm test` runs every test. The end-to-end tests also need Google Chrome installed. They run in parallel, and each Playwright worker starts its own copy of the app (a production build of the frontend, on ports from 5200 and 8200) with its own database in `data/e2e/`, so they never change your data, and they can run while `npm run dev` is running. The whole run takes about 25 seconds.
 
 Your data is in `data/accountable.db`. There are no migrations yet: after a change to the tables, run `npm run seed` (which deletes your changes).
 
@@ -29,11 +29,15 @@ Your data is in `data/accountable.db`. There are no migrations yet: after a chan
 - Phase 6, pipeline: every deal in six columns (Won and Lost as compact lists), column and board figures, dragging within and between columns with a placeholder, optimistic moves with rollback and toasts, add in a column, "Late only" and close date filters (filtered drops follow D3), keyboard dragging, cards open the deal. Board logic is tested against the same examples as the backend (`frontend/src/features/pipeline/board-examples.json`).
 - Phase 7, dashboard: revenue line chart with the current month labelled and values on hover, follow-ups with "Done", the four figure tiles, the sales funnel, the won and lost bar chart, recent activity with "View all". Every change refreshes it.
 - Phase 8, proof: persistence across a backend restart and reset with the app running, checks at 1024px and 1280px (the top bar was narrowed and the board scrolls sideways below about 1240px), a scripted walkthrough in Chrome with no console errors, screenshots of each screen in `docs/screenshots/`.
+- `npm test` checked to exit non-zero when any backend, unit or end-to-end test fails, and a test left with `.only` now fails the run. Added a Testing section to `AGENTS.md`.
+- Compared the dashboard and pipeline with the Horizon mockups at 1440px using Playwright (`docs/screenshots/mockup-comparison/`: mockup, before and after). Fixed: the top row of the dashboard is the mockup's height, follow-ups show a plain checkbox and grey links, the won and lost bars and month boxes match, recent activity shows one link per entry (the deal for a stage change, otherwise the contact); pipeline columns run full length with the page scrolling, Won and Lost end on a whole row with "N more, scroll to see", and the close date filter is a compact chip.
+- `npm test` sped up from about 2 minutes to about 25 seconds, with the same tests: the end-to-end tests run in parallel, each worker with its own backend, database and frontend, against a production build. Two tests were fixed that were sensitive to timing: keyboard dragging (a key pressed the instant a drag starts can be missed) and dragging within a column (the drop is now aimed at the slot the card should end in).
 
 ## Changes from the spec
 
 - `--muted` is #52737E, not #5B7C87, which is 4.49:1 on white and fails the 4.5:1 rule (BRD-2). Links use a darker Cerulean (#0E7194), since Cerulean itself is 3.96:1. White on Cerulean and Raspberry is below 4.5:1 (it meets the 3:1 large-text level), so it's used only on bold or large text.
 - The Deals table also has a stage filter and a "Late only" filter.
+- Compared with the Horizon mockups: tab and secondary text are darker (the contrast fix above), every pipeline column header has the "+" the spec asks for (UI-PIP-5), and card dates in another year show the year.
 
 ## Checked by measurement
 

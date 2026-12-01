@@ -13,10 +13,17 @@ export default defineConfig({
     strictPort: true,
     proxy: { "/api": `http://127.0.0.1:${apiPort}` },
   },
+  // The end-to-end tests serve a production build with `vite preview`.
+  preview: {
+    port: webPort,
+    strictPort: true,
+    proxy: { "/api": `http://127.0.0.1:${apiPort}` },
+  },
   test: {
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    allowOnly: false,
   },
 });

@@ -48,13 +48,13 @@ export function PipelinePage() {
               <Filter size={13} />
               Late only
             </button>
-            <label className={`${chip} bg-panel text-ink`}>
+            <label className={`${chip} cursor-pointer bg-panel text-ink focus-within:ring-2 focus-within:ring-cerulean`}>
               Close date:
               <select
                 aria-label="Close date"
                 value={filters.close}
                 onChange={(e) => setParam("close", e.target.value === "any" ? null : e.target.value)}
-                className="bg-transparent font-semibold outline-none"
+                className="cursor-pointer appearance-none bg-transparent font-semibold outline-none [field-sizing:content]"
               >
                 {(Object.keys(CLOSE_LABELS) as CloseFilter[]).map((k) => (
                   <option key={k} value={k}>

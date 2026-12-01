@@ -1,6 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 import { api, expect, resetDatabase, test, unique } from "./fixtures";
 
+// Every test starts from the sample data, so they can run in parallel.
+test.describe.configure({ mode: "parallel" });
 test.beforeEach(() => resetDatabase());
 
 type Card = { id: number; name: string; stage: string; probability: number; close_date: string; contact_id: number | null };
@@ -29,9 +31,18 @@ async function drag(page: Page, source: Locator, target: Locator, where: "before
   await page.mouse.down();
   await page.mouse.move(s.x + s.width / 2 + 8, s.y + s.height / 2 + 8, { steps: 4 });
   const t = (await target.boundingBox())!;
-  const y = where === "before" ? t.y + t.height * 0.25 : where === "after" ? t.y + t.height * 0.75 : t.y + Math.min(t.height / 2, 60);
+  let y = where === "before" ? t.y + t.height * 0.25 : where === "after" ? t.y + t.height * 0.75 : t.y + Math.min(t.height / 2, 60);
+  if (where !== "into" && Math.abs(s.x - t.x) < 1) {
+    // Within a column the cards reshuffle mid-drag, and the board picks the slot from the
+    // dragged card's corners. So line the dragged card up with the slot it should end in:
+    // the target's top when going before it, or its bottom when going after it.
+    const top = where === "before" ? t.y : t.y + t.height - s.height;
+    y = top + s.height / 2;
+  }
   await page.mouse.move(t.x + t.width / 2, y, { steps: 25 });
-  await page.mouse.move(t.x + t.width / 2, y + 2, { steps: 3 });
+  await page.mouse.move(t.x + t.width / 2, y + 1, { steps: 3 });
+  // Let the board draw the drop position before letting go, even on a busy machine.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const response = page.waitForResponse((r) => r.url().includes("/move"));
   await page.mouse.up();
   return response;
@@ -221,8 +232,13 @@ test("keyboard dragging", async ({ page }) => {
   await page.keyboard.press("Space");
   // dnd-kit announces "moved over" once it has measured the board.
   await expect(page.getByText(new RegExp(`item ${id} was moved over`, "i"))).toBeAttached();
-  await page.keyboard.press("ArrowRight");
-  await expect(column(page, "qualified").locator(`[data-deal-id="${id}"]`)).toBeVisible();
+  // dnd-kit starts listening for arrow keys just after the drag starts, so a key pressed
+  // at once can be missed. Press again only while the card is still in New.
+  const moved = column(page, "qualified").locator(`[data-deal-id="${id}"]`);
+  await expect(async () => {
+    if (await column(page, "new").locator(`[data-deal-id="${id}"]`).count()) await page.keyboard.press("ArrowRight");
+    await expect(moved).toBeVisible({ timeout: 500 });
+  }).toPass();
   const response = page.waitForResponse((r) => r.url().includes("/move"));
   await page.keyboard.press("Space");
   await response;

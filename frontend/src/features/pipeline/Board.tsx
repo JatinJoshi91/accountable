@@ -72,22 +72,71 @@ function ColumnHeader({ column, onAdd }: { column: Column; onAdd: () => void }) 
   );
 }
 
+/**
+ * Fits a scrolling list to whole rows within the window (so no row is cut in half) and
+ * returns how many rows are below its visible part.
+ */
+function useRowsBelow(list: HTMLElement | null, count: number) {
+  const [below, setBelow] = useState(0);
+  useEffect(() => {
+    if (!list) return;
+    const measure = () => {
+      const rows = Array.from(list.children) as HTMLElement[];
+      const room = Math.max(240, window.innerHeight - 360);
+      const fits = rows.filter((r) => r.offsetTop + r.offsetHeight <= room);
+      const last = fits[fits.length - 1];
+      list.style.maxHeight = fits.length < rows.length && last ? `${last.offsetTop + last.offsetHeight}px` : "";
+      const bottom = list.scrollTop + list.clientHeight;
+      setBelow(rows.filter((r) => r.offsetTop + r.offsetHeight / 2 > bottom).length);
+    };
+    measure();
+    list.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      list.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [list, count]);
+  return below;
+}
+
 function DropArea({ stage, ids, children, closed }: { stage: Stage; ids: number[]; children: React.ReactNode; closed: boolean }) {
   // The whole column is a drop target, so empty columns and gaps accept cards too.
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage) });
+  const [list, setList] = useState<HTMLElement | null>(null);
+  const below = useRowsBelow(closed ? list : null, ids.length);
+  const label = `${stageInfo(stage).label} deals`;
+  if (!closed) {
+    // Open columns grow with their cards and the page scrolls, as in the mockup.
+    return (
+      <SortableContext id={columnId(stage)} items={ids} strategy={verticalListSortingStrategy}>
+        <div
+          ref={setNodeRef}
+          role="list"
+          aria-label={label}
+          className={`-mx-1 flex min-h-[120px] flex-col gap-2.5 rounded-xl px-1 pt-0.5 pb-0.5 ${isOver ? "bg-ink/[0.04]" : ""}`}
+        >
+          {children}
+        </div>
+      </SortableContext>
+    );
+  }
+  // Won and Lost hold every closed deal in one panel that scrolls (UI-PIP-2).
   return (
     <SortableContext id={columnId(stage)} items={ids} strategy={verticalListSortingStrategy}>
-      <div
-        ref={setNodeRef}
-        role="list"
-        aria-label={`${stageInfo(stage).label} deals`}
-        className={
-          closed
-            ? `panel max-h-[calc(100vh-300px)] min-h-[120px] overflow-y-auto px-3.5 py-1 ${isOver ? "ring-2 ring-sea-mist" : ""}`
-            : `-mx-1 flex max-h-[calc(100vh-300px)] min-h-[120px] flex-col gap-2.5 overflow-y-auto rounded-xl px-1 pt-0.5 pb-2 ${isOver ? "bg-ink/[0.04]" : ""}`
-        }
-      >
-        {children}
+      <div className={`panel px-3.5 py-1 ${isOver ? "ring-2 ring-sea-mist" : ""}`}>
+        <div
+          ref={(el) => {
+            setNodeRef(el);
+            setList(el);
+          }}
+          role="list"
+          aria-label={label}
+          className="relative min-h-[120px] overflow-y-auto"
+        >
+          {children}
+        </div>
+        {below > 0 && <p className="pt-2.5 pb-2 text-center text-[12px] text-muted">{below} more, scroll to see</p>}
       </div>
     </SortableContext>
   );

@@ -1,18 +1,23 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { API_PORT, E2E_DB, WEB_PORT } from "../playwright.config";
+import { API_PORT, serverEnv, startServers, stop, WEB_PORT } from "./servers";
 
 export const API = `http://127.0.0.1:${API_PORT}/api`;
 
 const LOCAL_HOSTS = new Set([`localhost:${WEB_PORT}`, `127.0.0.1:${API_PORT}`, `localhost:${API_PORT}`]);
 
-/** Resets the end-to-end database to the sample data, with the app running. */
+/** Resets this worker's database to the sample data, with the app running. */
 export function resetDatabase() {
   execFileSync("uv", ["run", "python", "-m", "accountable.seed", "--reset"], {
-    env: { ...process.env, ACCOUNTABLE_DB: E2E_DB },
+    env: serverEnv,
     stdio: "pipe",
   });
 }
+
+type WorkerFixtures = {
+  /** This worker's backend and frontend, started before its first test. */
+  servers: void;
+};
 
 type Fixtures = {
   /** Console messages that a test expects, as regular expressions. */
@@ -20,7 +25,20 @@ type Fixtures = {
   page: Page;
 };
 
-export const test = base.extend<Fixtures>({
+export const test = base.extend<Fixtures, WorkerFixtures>({
+  servers: [
+    async ({}, use) => {
+      resetDatabase();
+      const procs = await startServers();
+      try {
+        await use();
+      } finally {
+        await Promise.all(procs.map(stop));
+      }
+    },
+    { scope: "worker", auto: true, timeout: 60_000 },
+  ],
+  baseURL: `http://localhost:${WEB_PORT}`,
   allowedConsole: [[], { option: true }],
   page: async ({ page, allowedConsole }, use) => {
     const problems: string[] = [];

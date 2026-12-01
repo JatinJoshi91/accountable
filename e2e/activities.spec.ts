@@ -21,6 +21,8 @@ async function logActivity(page: import("@playwright/test").Page, type: "Note" |
   await dialog.getByRole("radio", { name: type }).click();
   await dialog.getByLabel("Description").fill(text);
   if (followUp) await dialog.getByLabel("Follow-up date").fill(followUp);
+  // Let an earlier "Activity logged" toast go, so the check below sees this one.
+  await expect(page.getByText("Activity logged")).toHaveCount(0);
   await dialog.getByRole("button", { name: "Log activity" }).click();
   await expect(page.getByText("Activity logged")).toBeVisible();
 }

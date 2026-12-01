@@ -19,15 +19,15 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
 export function WonLostChart({ months }: { months: MonthFigures[] }) {
   const data = months.map((m) => ({ month: m.month, label: formatMonth(m.month, "letter"), won: m.won_count, lost: m.lost_count }));
   return (
-    <div className="h-[250px] w-full" data-testid="won-lost-chart" role="img" aria-label="Bar chart of deals won and lost by month">
+    <div className="h-[210px] w-full" data-testid="won-lost-chart" role="img" aria-label="Bar chart of deals won and lost by month">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -18 }} barGap={2} barCategoryGap="22%">
+        <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -18 }} barGap={2} barCategoryGap="15%">
           <CartesianGrid vertical={false} stroke="var(--hairline)" strokeDasharray="3 4" />
           <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--hairline)" }} tick={{ fontFamily: "var(--mono)", fontSize: 11, fill: "var(--muted)" }} />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontFamily: "var(--mono)", fontSize: 11, fill: "var(--muted)" }} />
           <Tooltip content={<TooltipBox />} cursor={{ fill: "var(--tint)" }} />
-          <Bar dataKey="won" name="Won" fill="var(--sea-green)" radius={[4, 4, 0, 0]} maxBarSize={10} isAnimationActive={false} />
-          <Bar dataKey="lost" name="Lost" fill="var(--lost)" radius={[4, 4, 0, 0]} maxBarSize={10} isAnimationActive={false} />
+          <Bar dataKey="won" name="Won" fill="var(--sea-green)" radius={[3, 3, 0, 0]} barSize={10} isAnimationActive={false} />
+          <Bar dataKey="lost" name="Lost" fill="var(--lost)" radius={[3, 3, 0, 0]} barSize={10} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

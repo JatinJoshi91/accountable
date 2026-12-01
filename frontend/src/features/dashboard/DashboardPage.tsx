@@ -45,14 +45,14 @@ export function DashboardPage() {
           </div>
           <WonLostChart months={d.months} />
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-[10px] bg-tint px-3.5 py-3">
-              <div className="text-xs text-muted">Won this month</div>
+            <div className="rounded-[10px] bg-tint px-7 py-6">
+              <div className="mb-4 text-xs text-muted">Won this month</div>
               <div className="num text-lg font-semibold" data-testid="won-this-month-count">
                 {d.won_this_month_count}
               </div>
             </div>
-            <div className="rounded-[10px] bg-tint px-3.5 py-3">
-              <div className="text-xs text-muted">Lost this month</div>
+            <div className="rounded-[10px] bg-tint px-7 py-6">
+              <div className="mb-4 text-xs text-muted">Lost this month</div>
               <div className="num text-lg font-semibold" data-testid="lost-this-month-count">
                 {d.lost_this_month_count}
               </div>
