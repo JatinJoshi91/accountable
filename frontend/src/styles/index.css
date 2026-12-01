@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-sea-mist: var(--sea-mist);
+  --color-sea-green: var(--sea-green);
+  --color-marigold: var(--marigold);
+  --color-coral: var(--coral);
+  --color-cerulean: var(--cerulean);
+  --color-raspberry: var(--raspberry);
+  --color-sea-green-text: var(--sea-green-text);
+  --color-marigold-text: var(--marigold-text);
+  --color-coral-text: var(--coral-text);
+  --color-cerulean-text: var(--cerulean-text);
+  --color-raspberry-text: var(--raspberry-text);
+  --color-muted: var(--muted);
+  --color-lost: var(--lost);
+  --color-hairline: var(--hairline);
+  --color-tint: var(--tint);
+  --font-sans: var(--sans);
+  --font-serif: var(--serif);
+  --font-mono: var(--mono);
+  --radius-panel: var(--radius);
+  --shadow-panel: var(--shadow);
+  --shadow-lift: var(--shadow-lift);
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+  }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    min-width: 1024px;
+  }
+  a {
+    color: var(--cerulean-text);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cerulean);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .num {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel {
+    background: var(--panel);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+}

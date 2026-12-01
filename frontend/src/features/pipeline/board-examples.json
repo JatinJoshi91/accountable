@@ -1,0 +1,50 @@
+{
+  "_comment": "Shared by frontend/src/features/pipeline/boardState.test.ts and backend/tests/crm/pipeline/test_shared_examples.py, so the optimistic board and the server agree. Today is 2026-11-30.",
+  "today": "2026-11-30",
+  "deals": [
+    { "name": "A", "stage": "new", "value_cents": 2000100, "probability": 10, "close_date": "2026-12-20" },
+    { "name": "B", "stage": "new", "value_cents": 1000000, "probability": 10, "close_date": "2026-11-29" },
+    { "name": "C", "stage": "proposal", "value_cents": 3333300, "probability": 33, "close_date": "2027-01-10" },
+    { "name": "D", "stage": "negotiation", "value_cents": 4000000, "probability": 75, "close_date": "2026-11-01" },
+    { "name": "W", "stage": "won", "value_cents": 9900000, "probability": 100, "close_date": "2026-11-02" }
+  ],
+  "examples": [
+    {
+      "move": { "deal": "B", "stage": "negotiation", "index": 1 },
+      "columns": {
+        "new": { "names": ["A"], "count": 1, "value_cents": 2000100, "expected_cents": 200010 },
+        "proposal": { "names": ["C"], "count": 1, "value_cents": 3333300, "expected_cents": 1099989 },
+        "negotiation": { "names": ["D", "B"], "count": 2, "value_cents": 5000000, "expected_cents": 3750000 },
+        "won": { "names": ["W"], "count": 1, "value_cents": 9900000, "expected_cents": 9900000 }
+      },
+      "deal": { "probability": 75, "close_date": "2026-11-29", "late": true },
+      "totals": { "count": 4, "value_cents": 10333400, "expected_cents": 5049999, "late": 2 }
+    },
+    {
+      "move": { "deal": "D", "stage": "won", "index": 0 },
+      "columns": {
+        "won": { "names": ["D", "W"], "count": 2, "value_cents": 13900000, "expected_cents": 13900000 },
+        "negotiation": { "names": [], "count": 0, "value_cents": 0, "expected_cents": 0 }
+      },
+      "deal": { "probability": 100, "close_date": "2026-11-30", "late": false },
+      "totals": { "count": 3, "value_cents": 6333400, "expected_cents": 1399999, "late": 1 }
+    },
+    {
+      "move": { "deal": "B", "stage": "new", "index": 1 },
+      "columns": {
+        "new": { "names": ["A", "B"], "count": 2, "value_cents": 3000100, "expected_cents": 300010 }
+      },
+      "deal": { "probability": 10, "close_date": "2026-11-29", "late": true },
+      "totals": { "count": 4, "value_cents": 10333400, "expected_cents": 4399999, "late": 2 }
+    },
+    {
+      "move": { "deal": "C", "stage": "lost", "index": 0 },
+      "columns": {
+        "proposal": { "names": [], "count": 0, "value_cents": 0, "expected_cents": 0 },
+        "lost": { "names": ["C"], "count": 1, "value_cents": 3333300, "expected_cents": 0 }
+      },
+      "deal": { "probability": 0, "close_date": "2026-11-30", "late": false },
+      "totals": { "count": 3, "value_cents": 7000100, "expected_cents": 3300010, "late": 2 }
+    }
+  ]
+}
