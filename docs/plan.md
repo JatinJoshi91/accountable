@@ -231,7 +231,7 @@ Each test has its own temporary database and a fixed clock. Paths are under `bac
 
 ### End-to-end tests (Playwright, `e2e/`)
 
-Installed Chrome, one worker, database reset before each spec file. Tests create the records they change. Every test fails on any console error or uncaught page error, and on any request to an outside host.
+Installed Chrome. The tests run in parallel, and each worker starts its own backend, database and frontend (`e2e/servers.ts`). A test relies only on records it creates or on a reset in its own spec file. Every test fails on any console error or uncaught page error, and on any request to an outside host.
 
 | File | Walks through | Criterion |
 |---|---|---|

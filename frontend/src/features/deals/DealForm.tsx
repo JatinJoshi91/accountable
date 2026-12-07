@@ -1,12 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { Deal } from "../../api/types";
 import { Button } from "../../components/ui/Button";
 import { Field, inputClass } from "../../components/ui/Field";
 import { showServerError } from "../../lib/forms";
 import { centsToDollars, dollarsToCents, expectedCents, usd } from "../../lib/money";
-import { STAGES, type Stage } from "../../lib/stages";
+import { isClosed, STAGES, type Stage } from "../../lib/stages";
 import { todayIso } from "../../lib/dates";
 import { ContactPicker } from "../contacts/ContactPicker";
 import { OrganizationPicker } from "../organizations/OrganizationPicker";
@@ -45,6 +45,7 @@ export function DealForm({ deal, defaults, onCancel, onSubmit }: Props) {
     control,
     handleSubmit,
     setValue,
+    getValues,
     setError,
     watch,
     formState: { errors, isValid, isSubmitting },
@@ -83,7 +84,27 @@ export function DealForm({ deal, defaults, onCancel, onSubmit }: Props) {
     }
   });
 
+  // The close date as it was before picking Won or Lost filled in today, so picking an
+  // open stage again puts it back. Typing a date forgets it.
+  const closeBeforeFill = useRef<string | null>(null);
+
+  function onStagePicked(stage: Stage) {
+    // Back on the deal's saved stage there's no stage change, so its saved probability
+    // and close date stand, whether that stage is open or closed.
+    const backToSaved = !!deal && stage === deal.stage;
+    const fields = backToSaved ? { probability: String(deal.probability) } : fieldsForStage(stage, today);
+    setValue("probability", fields.probability, { shouldValidate: true });
+    if (fields.close_date) {
+      closeBeforeFill.current ??= getValues("close_date");
+      setValue("close_date", fields.close_date, { shouldValidate: true });
+    } else if ((backToSaved || !isClosed(stage)) && closeBeforeFill.current !== null) {
+      setValue("close_date", closeBeforeFill.current, { shouldValidate: true });
+      closeBeforeFill.current = null;
+    }
+  }
+
   const stageField = register("stage");
+  const closeField = register("close_date");
   return (
     <form onSubmit={(e) => {
         e.stopPropagation();
@@ -147,9 +168,7 @@ export function DealForm({ deal, defaults, onCancel, onSubmit }: Props) {
             {...stageField}
             onChange={(e) => {
               stageField.onChange(e);
-              const fields = fieldsForStage(e.target.value as Stage, today);
-              setValue("probability", fields.probability, { shouldValidate: true });
-              if (fields.close_date) setValue("close_date", fields.close_date, { shouldValidate: true });
+              onStagePicked(e.target.value as Stage);
             }}
           >
             {STAGES.map((s) => (
@@ -160,7 +179,13 @@ export function DealForm({ deal, defaults, onCancel, onSubmit }: Props) {
           </select>
         </Field>
         <Field label="Close date" htmlFor="deal-close" error={errors.close_date?.message}>
-          <input id="deal-close" type="date" className={inputClass} aria-invalid={!!errors.close_date} {...register("close_date")} />
+          <input id="deal-close" type="date" className={inputClass} aria-invalid={!!errors.close_date}
+            {...closeField}
+            onChange={(e) => {
+              closeBeforeFill.current = null;
+              return closeField.onChange(e);
+            }}
+          />
         </Field>
         <Field label="Value (US$)" htmlFor="deal-value" error={errors.value?.message}>
           <input id="deal-value" inputMode="decimal" placeholder="12500" className={`${inputClass} num`} aria-invalid={!!errors.value} {...register("value")} />

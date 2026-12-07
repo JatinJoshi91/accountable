@@ -4,7 +4,7 @@ Requirements and design for the MVP described in `docs/intent.md`, built on the 
 
 ## Concerns
 
-Reviewed on 2026-11-30: all decisions below are agreed, with changes to 2 and 6. Further decisions made while planning, agreed on 2026-12-01, are written into the sections they affect.
+Reviewed on 2026-11-30: all decisions below are agreed, with changes to 2 and 6. Further decisions made while planning, agreed on 2026-12-01, are written into the sections they affect. After the review on 2026-12-01, the brand token table (to meet BRD-2) and the Deals table filters were updated to match the build.
 
 Requirement IDs in square brackets are used by `docs/plan.md` to trace each requirement to the phase that delivers it. The concerns below are C1 to C12 and the business rules are BR1 to BR7, by their numbers.
 
@@ -193,7 +193,7 @@ The chosen design is **Horizon**: `docs/mockups/horizon-dashboard.html` and `doc
 **[UI-TBL-3]** Columns:
 - **Organizations**: name, industry, website, contacts, open deals, open value.
 - **Contacts**: name, organization, job title, email, phone, status (as a tag). A status filter: All, Leads, Qualified, Customers.
-- **Deals**: name, organization, main contact, stage (colored tag), value, probability, expected revenue, close date. Late deals show a Raspberry "Late" tag next to the close date.
+- **Deals**: name, organization, main contact, stage (colored tag), value, probability, expected revenue, close date. Late deals show a Raspberry "Late" tag next to the close date. A stage filter (All stages or one stage) and a "Late only" filter.
 
 ### Record pages
 
@@ -267,12 +267,13 @@ No greeting or tagline. From top to bottom: the chart and follow-ups, the four f
 | `--sea-green` | `#06D6A0` | primary buttons (Midnight text), New, positive figures |
 | `--marigold` | `#FFC145` | Qualified |
 | `--coral` | `#F78C6B` | Proposal |
-| `--cerulean` | `#118AB2` | Negotiation, links, information (white text) |
-| `--raspberry` | `#EF476F` | late, overdue, delete (white text) |
+| `--cerulean` | `#118AB2` | Negotiation, information (white text, bold or large only) |
+| `--cerulean-text` | `#0E7194` | links, Cerulean used as text (Cerulean itself is 3.96:1 on white) |
+| `--raspberry` | `#EF476F` | late, overdue, delete (white text, bold or large only) |
 | `--sea-green-text` | `#037A5B` | Sea Green used as text |
 | `--marigold-text` | `#8A5A00` | Marigold used as text |
 | `--coral-text` | `#B4492A` | Coral used as text |
-| `--muted` | `#5B7C87` | secondary text |
+| `--muted` | `#52737E` | secondary text (the brand's #5B7C87 is 4.49:1 on white, just under BRD-2) |
 | `--lost` | `#9DB0B6` | Lost column, lost bars |
 
 **[BRD-2]** Text variants are checked for at least 4.5:1 contrast on white during the build.

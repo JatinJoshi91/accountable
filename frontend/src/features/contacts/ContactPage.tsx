@@ -11,7 +11,7 @@ import { TimelinePanel } from "../activities/TimelinePanel";
 import { useDealSearch } from "../deals/api";
 import { useDealDialogs } from "../deals/DealDialogs";
 import { DealRow } from "../deals/DealRows";
-import { useContact, useContactTimeline } from "./api";
+import { useContact } from "./api";
 import { ContactFormDialog } from "./ContactForm";
 
 export function ContactPage() {
@@ -85,7 +85,7 @@ export function ContactPage() {
             </LinkedList>
           </>
         }
-        right={<TimelinePanel useTimeline={(pages) => useContactTimeline(id, pages)} link={{ contact_id: id }} hide="contact" />}
+        right={<TimelinePanel kind="contacts" id={id} link={{ contact_id: id }} hide="contact" />}
       />
       <ContactFormDialog open={editing} onOpenChange={setEditing} contact={contact} />
       <DeleteDialog kind="contacts" id={deleting ? id : null} onClose={() => setDeleting(false)} onDeleted={() => navigate("/contacts")} />

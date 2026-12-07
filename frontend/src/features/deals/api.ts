@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, qs } from "../../api/client";
 import { useChange } from "../../api/mutations";
-import type { Activity, Deal, Page } from "../../api/types";
+import type { Deal, Page } from "../../api/types";
 import type { Stage } from "../../lib/stages";
 import type { TableState } from "../../lib/useTableState";
 
@@ -44,14 +44,6 @@ export function useDealSearch(params: { q?: string; organization_id?: number; co
 
 export function useDeal(id: number) {
   return useQuery({ queryKey: ["deals", id], queryFn: () => api.get<Deal>(`/deals/${id}`) });
-}
-
-export function useDealTimeline(id: number, pages: number) {
-  return useQuery({
-    queryKey: ["deals", id, "timeline", pages],
-    queryFn: () => api.get<Page<Activity>>(`/deals/${id}/timeline${qs({ page_size: pages * 20 })}`),
-    placeholderData: keepPreviousData,
-  });
 }
 
 export function useSaveDeal() {

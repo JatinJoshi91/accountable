@@ -1,24 +1,24 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import type { Activity, Page } from "../../api/types";
 import { Button } from "../../components/ui/Button";
 import { Panel, PanelHeader } from "../../components/ui/Panel";
+import { useTimeline, type TimelineKind } from "./api";
 import { ActivityFormDialog } from "./ActivityForm";
 import { Timeline } from "./Timeline";
 
 type Props = {
-  /** Loads `pages` pages of 20. */
-  useTimeline: (pages: number) => { data?: Page<Activity>; isLoading: boolean; isFetching: boolean };
+  /** The record whose timeline this is. */
+  kind: TimelineKind;
+  id: number;
   /** Where "Log activity" logs to; leave out for organizations. */
   link?: { contact_id?: number; deal_id?: number };
   hide?: "contact" | "deal";
   aside?: string;
 };
 
-export function TimelinePanel({ useTimeline, link, hide, aside }: Props) {
-  const [pages, setPages] = useState(1);
+export function TimelinePanel({ kind, id, link, hide, aside }: Props) {
   const [logging, setLogging] = useState(false);
-  const { data, isLoading, isFetching } = useTimeline(pages);
+  const { items, hasMore, loading, showMore } = useTimeline(kind, id);
   return (
     <Panel className="px-6 py-5">
       <PanelHeader
@@ -34,10 +34,10 @@ export function TimelinePanel({ useTimeline, link, hide, aside }: Props) {
         }
       />
       <Timeline
-        items={data?.items ?? []}
-        total={data?.total ?? 0}
-        loading={isLoading || isFetching}
-        onShowMore={() => setPages((p) => p + 1)}
+        items={items}
+        loading={loading}
+        hasMore={hasMore}
+        onShowMore={showMore}
         hide={hide}
         emptyText="Nothing has happened here yet."
       />

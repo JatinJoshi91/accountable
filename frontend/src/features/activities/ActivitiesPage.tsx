@@ -26,9 +26,7 @@ export function ActivitiesPage() {
         <div className="px-6 py-2">
           <Timeline
             items={data?.items ?? []}
-            total={data?.items.length ?? 0}
             loading={isLoading}
-            onShowMore={() => {}}
             emptyText="No activity yet."
           />
         </div>

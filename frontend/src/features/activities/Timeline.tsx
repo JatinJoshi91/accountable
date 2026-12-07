@@ -151,16 +151,17 @@ function Entry({ activity, hide }: { activity: Activity; hide?: "contact" | "dea
 
 type Props = {
   items: Activity[];
-  total: number;
   loading: boolean;
-  onShowMore: () => void;
+  /** Whether there are older entries to load with "Show more". */
+  hasMore?: boolean;
+  onShowMore?: () => void;
   /** The kind of record being viewed, so its own link isn't repeated on every entry. */
   hide?: "contact" | "deal";
   emptyText: string;
 };
 
 /** Newest first, 20 at a time with "Show more". */
-export function Timeline({ items, total, loading, onShowMore, hide, emptyText }: Props) {
+export function Timeline({ items, loading, hasMore = false, onShowMore, hide, emptyText }: Props) {
   if (!loading && items.length === 0) {
     return <p className="py-8 text-center font-serif text-[19px] text-muted">{emptyText}</p>;
   }
@@ -171,7 +172,7 @@ export function Timeline({ items, total, loading, onShowMore, hide, emptyText }:
           <Entry key={a.id} activity={a} hide={hide} />
         ))}
       </ul>
-      {items.length < total && (
+      {hasMore && onShowMore && (
         <div className="pt-3 text-center">
           <Button variant="secondary" size="sm" onClick={onShowMore} disabled={loading}>
             Show more

@@ -29,7 +29,7 @@ const base: Activity = {
 
 function show(items: Activity[], hide?: "contact" | "deal") {
   mockFetch((_url, init) => (init?.method === "PATCH" ? { body: { ...items[0], follow_up_done: true } } : undefined));
-  renderWithProviders(<Timeline items={items} total={items.length} loading={false} onShowMore={() => {}} hide={hide} emptyText="Nothing" />);
+  renderWithProviders(<Timeline items={items} loading={false} hide={hide} emptyText="Nothing" />);
 }
 
 test("an entry shows its type, links and time", () => {
@@ -76,6 +76,6 @@ test("orphaned activities say so", () => {
 
 test("show more appears while there are more", () => {
   mockFetch();
-  renderWithProviders(<Timeline items={[base]} total={30} loading={false} onShowMore={() => {}} emptyText="Nothing" />);
+  renderWithProviders(<Timeline items={[base]} loading={false} hasMore onShowMore={() => {}} emptyText="Nothing" />);
   expect(screen.getByRole("button", { name: "Show more" })).toBeInTheDocument();
 });

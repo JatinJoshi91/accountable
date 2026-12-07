@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
 import { ApiError } from "../../api/client";
@@ -98,6 +98,47 @@ test("picking a stage fills in its probability, and today for Won or Lost (D5)",
   await user.type(screen.getByLabelText("Probability (%)"), "90");
   await user.click(save());
   expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "won", probability: 90, close_date: todayIso() }));
+});
+
+test("picking Won, then an open stage, puts the close date back", async () => {
+  const { user, onSubmit } = setup({ deal });
+  const stage = screen.getByLabelText("Stage");
+  await user.selectOptions(stage, "won");
+  await user.selectOptions(stage, "lost");
+  expect(screen.getByLabelText("Close date")).toHaveValue(todayIso());
+  await user.selectOptions(stage, "negotiation");
+  expect(screen.getByLabelText("Close date")).toHaveValue("2027-01-15");
+  expect(screen.getByLabelText("Probability (%)")).toHaveValue("75");
+  // Back on the saved stage, the hand-set probability stands too (BR2).
+  await user.selectOptions(stage, "won");
+  await user.selectOptions(stage, "proposal");
+  expect(screen.getByLabelText("Close date")).toHaveValue("2027-01-15");
+  expect(screen.getByLabelText("Probability (%)")).toHaveValue("42");
+  await user.click(save());
+  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "proposal", probability: 42, close_date: "2027-01-15" }));
+});
+
+test("on a closed deal, picking the other closed stage and back keeps the saved close date", async () => {
+  for (const [saved, other] of [["won", "lost"], ["lost", "won"]] as const) {
+    const { user, onSubmit } = setup({ deal: { ...deal, stage: saved, probability: saved === "won" ? 100 : 0, close_date: "2026-03-03" } });
+    const stage = screen.getByLabelText("Stage");
+    await user.selectOptions(stage, other);
+    expect(screen.getByLabelText("Close date")).toHaveValue(todayIso());
+    await user.selectOptions(stage, saved);
+    expect(screen.getByLabelText("Close date")).toHaveValue("2026-03-03");
+    await user.click(save());
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: saved, close_date: "2026-03-03" }));
+    cleanup();
+  }
+});
+
+test("a close date typed after picking Won is kept", async () => {
+  const { user } = setup({ deal });
+  await user.selectOptions(screen.getByLabelText("Stage"), "won");
+  await user.clear(screen.getByLabelText("Close date"));
+  await user.type(screen.getByLabelText("Close date"), "2026-12-01");
+  await user.selectOptions(screen.getByLabelText("Stage"), "negotiation");
+  expect(screen.getByLabelText("Close date")).toHaveValue("2026-12-01");
 });
 
 test("adding straight into Won defaults the close date to today (D4)", () => {

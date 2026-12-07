@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, qs } from "../../api/client";
 import { useChange } from "../../api/mutations";
-import type { Activity, Organization, Page } from "../../api/types";
+import type { Organization, Page } from "../../api/types";
 import type { TableState } from "../../lib/useTableState";
 
 export type OrganizationInput = {
@@ -34,14 +34,6 @@ export function useOrganization(id: number) {
   return useQuery({
     queryKey: ["organizations", id],
     queryFn: () => api.get<Organization>(`/organizations/${id}`),
-  });
-}
-
-export function useOrganizationTimeline(id: number, pages: number) {
-  return useQuery({
-    queryKey: ["organizations", id, "timeline", pages],
-    queryFn: () => api.get<Page<Activity>>(`/organizations/${id}/timeline${qs({ page_size: pages * 20 })}`),
-    placeholderData: keepPreviousData,
   });
 }
 

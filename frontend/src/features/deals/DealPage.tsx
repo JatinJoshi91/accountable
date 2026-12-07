@@ -10,7 +10,7 @@ import { LateTag, StageTag } from "../../components/ui/Tag";
 import { formatDate } from "../../lib/dates";
 import { usd } from "../../lib/money";
 import { TimelinePanel } from "../activities/TimelinePanel";
-import { useDeal, useDealTimeline } from "./api";
+import { useDeal } from "./api";
 import { useDealDialogs } from "./DealDialogs";
 import { OrganizationName } from "./DealsPage";
 import { StageSelector } from "./StageSelector";
@@ -83,7 +83,7 @@ export function DealPage() {
             </Panel>
           </>
         }
-        right={<TimelinePanel useTimeline={(pages) => useDealTimeline(id, pages)} link={{ deal_id: id }} hide="deal" />}
+        right={<TimelinePanel kind="deals" id={id} link={{ deal_id: id }} hide="deal" />}
       />
       <DeleteDialog kind="deals" id={deleting ? id : null} onClose={() => setDeleting(false)} onDeleted={() => navigate("/deals")} />
     </>

@@ -14,7 +14,7 @@ import { ContactFormDialog } from "../contacts/ContactForm";
 import { useDealSearch } from "../deals/api";
 import { useDealDialogs } from "../deals/DealDialogs";
 import { DealRow } from "../deals/DealRows";
-import { useOrganization, useOrganizationTimeline } from "./api";
+import { useOrganization } from "./api";
 import { OrganizationFormDialog } from "./OrganizationForm";
 
 export function OrganizationPage() {
@@ -110,7 +110,8 @@ export function OrganizationPage() {
         }
         right={
           <TimelinePanel
-            useTimeline={(pages) => useOrganizationTimeline(id, pages)}
+            kind="organizations"
+            id={id}
             aside="From its contacts and deals"
           />
         }
